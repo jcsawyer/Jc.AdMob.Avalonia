@@ -8,6 +8,10 @@ env:
   DOTNET_NOLOGO: true
   DOTNET_VERSION: 10.0.x
 
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
   build:
     runs-on: macos-latest
@@ -29,5 +33,10 @@ jobs:
         run: dotnet test jc-admob-avalonia.sln --configuration Release /p:Version=${VERSION} --no-build
       - name: Pack
         run: dotnet pack jc-admob-avalonia.sln --configuration Release /p:Version=${VERSION} --output .
+      - name: NuGet login
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: jcsawyer
       - name: Push
-        run: dotnet nuget push *.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ secrets.NUGET_APIKEY }}
+        run: dotnet nuget push *.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
